@@ -18,6 +18,7 @@ on:
       - '.github/actions/setup-build/**'
   pull_request:
     branches: [main]
+  workflow_dispatch:
     paths:
       - 'apps/mobile/**'
       - '!fastlane/**'
