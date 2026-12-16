@@ -113,7 +113,9 @@ jest.mock("../../services/NativeLocationService", () => {
     clearQueue: onReceiver((...a) => mockClearQueue(...a)),
     clearAllLocations: onReceiver((...a) => mockClearAllLocations(...a)),
     deleteOlderThan: onReceiver((...a) => mockDeleteOlderThan(...a)),
-    vacuumDatabase: onReceiver((...a) => mockVacuumDatabase(...a))
+    vacuumDatabase: onReceiver((...a) => mockVacuumDatabase(...a)),
+    getSetting: onReceiver(() => Promise.resolve("false")),
+    saveSetting: onReceiver(() => Promise.resolve())
   })
   return { __esModule: true, default: service }
 })
@@ -169,6 +171,8 @@ jest.mock("../../components", () => {
         R.createElement(Text, null, sub)
       ),
     SpinningLoader: Object.assign(() => null, { displayName: "SpinningLoader" }),
+    SettingRow: ({ label, children }: any) => R.createElement(View, null, R.createElement(Text, null, label), children),
+    Toggle: ({ testID }: any) => R.createElement(View, { testID }),
     ChipGroup: ({ options, selected, onSelect }: any) =>
       R.createElement(
         View,
