@@ -28,6 +28,7 @@ class MainApplication : Application(), ReactApplication {
 
     override fun onCreate() {
         super.onCreate()
+        com.Colota.network.InternetBlock.load(this)
         FileLoggerInitializer.start(this)
         loadReactNative(this)
         BackupOrphanCleanup.start(this)

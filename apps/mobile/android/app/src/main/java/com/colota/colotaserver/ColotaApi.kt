@@ -296,6 +296,10 @@ class ColotaApi(
                 AppLogger.w(TAG, "$route: not sent, a server outside a private network needs HTTPS")
                 return@withContext Answer.Retry(0)
             }
+            if (com.Colota.network.InternetBlock.blocked) {
+                AppLogger.w(TAG, "$route: no answer: no internet")
+                return@withContext Answer.Retry(0)
+            }
             val headers = token?.let { mapOf("Authorization" to "Bearer $it") } ?: emptyMap()
             var connection: HttpURLConnection? = null
             try {

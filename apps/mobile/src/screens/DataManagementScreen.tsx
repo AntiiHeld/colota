@@ -22,8 +22,10 @@ import {
   ListItem,
   NumericInput,
   SectionTitle,
+  SettingRow,
   SpinningLoader,
-  StatRow
+  StatRow,
+  Toggle
 } from "../components"
 import {
   MANUAL_FLUSH_TIMEOUT_MS,
@@ -68,6 +70,23 @@ export function DataManagementScreen({ navigation }: RootScreenProps<"Data Manag
   const isOfflineMode = settings.isOfflineMode
 
   const [stats, setStats] = useState<DatabaseStats>(EMPTY_STATS)
+  const [internetBlocked, setInternetBlocked] = useState(false)
+
+  useEffect(() => {
+    NativeLocationService.getSetting("blockInternet", "false")
+      .then((value) => setInternetBlocked(value === "true"))
+      .catch(() => {})
+  }, [])
+
+  const handleBlockInternet = useCallback(async (enabled: boolean) => {
+    setInternetBlocked(enabled)
+    try {
+      await NativeLocationService.saveSetting("blockInternet", String(enabled))
+    } catch (err) {
+      logger.error("[DataManagementScreen] Saving blockInternet failed:", err)
+      setInternetBlocked(!enabled)
+    }
+  }, [])
   const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState<"count" | "flush" | "compact" | "delete" | null>(null)
   const [busyScope, setBusyScope] = useState<DataScope | null>(null)
@@ -422,6 +441,15 @@ export function DataManagementScreen({ navigation }: RootScreenProps<"Data Manag
                   accessibilityHint={t("data.syncNow.hint")}
                   onPress={handleManualFlush}
                 />
+                <Divider tight inset />
+                <SettingRow label="Internet sperren" hint="Colota verhält sich, als gäbe es kein Internet">
+                  <Toggle
+                    accessibilityLabel="Internet sperren"
+                    testID="block-internet-toggle"
+                    value={internetBlocked}
+                    onValueChange={handleBlockInternet}
+                  />
+                </SettingRow>
                 <Divider tight inset />
               </>
             )}

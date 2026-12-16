@@ -191,7 +191,7 @@ class NetworkMonitor(context: Context) {
     /**
      * Checks for an active, validated internet connection with caching.
      */
-    fun isNetworkAvailable(): Boolean = networkCache.get()
+    fun isNetworkAvailable(): Boolean = !InternetBlock.blocked && networkCache.get()
 
     private val unmeteredCache = TimedCache(NETWORK_CHECK_CACHE_MS) {
         try {

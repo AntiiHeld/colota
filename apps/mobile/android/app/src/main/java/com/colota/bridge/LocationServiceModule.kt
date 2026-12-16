@@ -868,6 +868,9 @@ class LocationServiceModule(reactContext: ReactApplicationContext) :
     fun saveSetting(key: String, value: String, promise: Promise) =
         executeAsync(promise) {
             dbHelper.saveSetting(key, value)
+            if (key == com.Colota.network.InternetBlock.SETTING_KEY) {
+                com.Colota.network.InternetBlock.blocked = value == "true"
+            }
             true
         }
 
