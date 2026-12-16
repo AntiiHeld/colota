@@ -13,7 +13,7 @@ on:
       - '.github/workflows/fork-apk.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: fork-apk
@@ -55,6 +55,22 @@ jobs:
             -PMYAPP_UPLOAD_STORE_PASSWORD=android \
             -PMYAPP_UPLOAD_KEY_ALIAS=androiddebugkey \
             -PMYAPP_UPLOAD_KEY_PASSWORD=android
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/.*versionName "\(.*\)".*/\1/p' apps/mobile/android/app/build.gradle | head -1)
+          tag="v${version}-internet-sperren.${{ github.run_number }}"
+          mkdir -p release
+          cp apps/mobile/android/app/build/outputs/apk/foss/release/*.apk "release/colota-${version}-foss.apk"
+          cp apps/mobile/android/app/build/outputs/apk/gms/release/*.apk "release/colota-${version}-gms.apk"
+          gh release create "$tag" release/*.apk \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "Colota ${version} mit Internet sperren (Build ${{ github.run_number }})" \
+            --notes "Colota ${version} mit dem Schalter Internet sperren unter Sync now. FOSS-APK für F-Droid-Nutzer, GMS-APK für Play-Store-Nutzer. Signiert mit dem Debug-Schlüssel des Projekts, nur für den Eigengebrauch." \
+            --latest
 
       - name: Upload FOSS APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
