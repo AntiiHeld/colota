@@ -18,7 +18,6 @@ on:
       - '.github/actions/setup-build/**'
   pull_request:
     branches: [main]
-  workflow_dispatch:
     paths:
       - 'apps/mobile/**'
       - '!fastlane/**'
@@ -32,6 +31,7 @@ on:
       - '.nvmrc'
       - '.github/workflows/mobile-build-check.yml'
       - '.github/actions/setup-build/**'
+  workflow_dispatch:
 
 concurrency:
   group: build-check-${{ github.head_ref || github.run_id }}
