@@ -31,7 +31,6 @@ on:
       - '.nvmrc'
       - '.github/workflows/mobile-build-check.yml'
       - '.github/actions/setup-build/**'
-  workflow_dispatch:
 
 concurrency:
   group: build-check-${{ github.head_ref || github.run_id }}
@@ -116,12 +115,6 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleGmsDebug --no-daemon
 
-      - name: Upload GMS Debug APK
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: colota-gms-debug
-          path: apps/mobile/android/app/build/outputs/apk/gms/debug/*.apk
-
   build-foss:
     name: Build FOSS Debug APK
     needs: test
@@ -139,9 +132,3 @@ jobs:
           cd apps/mobile/android
           chmod +x gradlew
           ./gradlew assembleFossDebug --no-daemon
-
-      - name: Upload FOSS Debug APK
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: colota-foss-debug
-          path: apps/mobile/android/app/build/outputs/apk/foss/debug/*.apk
